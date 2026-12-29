@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAIN BAZAR</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════
+     TITLE / SETUP SCREEN
+════════════════════════════════════ -->
+<div id="title-screen" class="screen active">
+  <div class="hero">
+    <div class="hero-logo">🛒 BRAIN<br>BAZAR</div>
+    <div class="hero-tag">The Smart Market Championship</div>
+  </div>
+  <div class="tagline-strip">
+    💡 Answer questions → Buy items → Build assets!<br>
+    <small>Maths · Science · History · Aptitude · Reasoning</small>
+  </div>
+
+  <!-- Mode -->
+  <div class="mode-selector">
+    <div class="mode-card practice selected" onclick="selectMode('practice')" id="mc-practice">
+      <div class="mc-icon">🤖</div>
+      <div class="mc-title">Practice</div>
+      <div class="mc-desc">Play solo vs 9 AI rivals. No pressure!</div>
+      <div class="mc-badge">vs AI</div>
+    </div>
+    <div class="mode-card multiplayer" onclick="selectMode('multiplayer')" id="mc-multi">
+      <div class="mc-icon">👥</div>
+      <div class="mc-title">Multiplayer</div>
+      <div class="mc-desc">Create or join a real 10-player room</div>
+      <div class="mc-badge">Real Players</div>
+    </div>
+  </div>
+
+  <div class="setup-form" id="setup-form">
+    <h3 id="form-title">🎮 Practice Mode Setup</h3>
+
+    <div class="form-row">
+      <label class="form-label">YOUR NAME</label>
+      <input class="form-input" id="inp-name" placeholder="e.g. Aryan Sharma" maxlength="20" />
+    </div>
+
+    <div class="form-row">
+      <label class="form-label">YOUR CLASS / GRADE</label>
+      <div class="grade-grid" id="grade-grid">
+        <button class="grade-btn" data-g="8" onclick="toggleGrade(this)">8th</button>
+        <button class="grade-btn" data-g="9" onclick="toggleGrade(this)">9th</button>
+        <button class="grade-btn" data-g="10" onclick="toggleGrade(this)">10th</button>
+        <button class="grade-btn" data-g="11" onclick="toggleGrade(this)">11th</button>
+        <button class="grade-btn" data-g="12" onclick="toggleGrade(this)">12th</button>
+      </div>
+      <div style="font-size:12px;color:#aaa;margin-top:6px;">Select all grades you want questions from</div>
+    </div>
+
+    <!-- Multiplayer only -->
+    <div id="mp-fields" style="display:none;">
+      <div class="form-row">
+        <label class="form-label">ROOM CODE</label>
+        <div class="room-row">
+          <input class="form-input" id="inp-room" placeholder="e.g. BAZAR42" maxlength="8" style="text-transform:uppercase;letter-spacing:4px;font-weight:800;" />
+          <button class="btn-gen" onclick="genCode()">Generate</button>
+        </div>
+        <div style="font-size:12px;color:#aaa;margin-top:5px;">Share this code with up to 9 friends</div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">OR JOIN EXISTING ROOM</label>
+        <input class="form-input" id="inp-join" placeholder="Enter room code to join" maxlength="8" style="text-transform:uppercase;letter-spacing:4px;font-weight:800;" />
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="proceedFromSetup()">
+      <span id="proceed-label">🚀 ENTER THE BAZAR</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     LOBBY SCREEN (Multiplayer)
+════════════════════════════════════ -->
+<div id="lobby-screen" class="screen">
+  <div class="lobby-header">
+    <div class="lobby-title">🛒 BRAIN BAZAR</div>
+    <div class="lobby-subtitle">WAITING FOR PLAYERS</div>
+  </div>
+
+  <div class="room-display">
+    <div class="room-code-val" id="lobby-code">------</div>
+    <div class="room-code-label">ROOM CODE — SHARE WITH FRIENDS</div>
+  </div>
+
+  <div class="lobby-players" id="lobby-players-list"></div>
+
+  <div class="lobby-info" id="lobby-info">
+    Waiting for players to join… (<span id="player-count">1</span>/10)<br>
+    <small>Game starts when host clicks Start, or when 10 players join</small>
+  </div>
+
+  <button class="btn-start-lobby" id="lobby-start-btn" onclick="launchFromLobby()">
+    ▶ START GAME
+  </button>
+  <button class="share-btn" onclick="shareRoom()">📲 Share Room Code</button>
+</div>
+
+<!-- ═══════════════════════════════════
+     MARKET SCREEN
+════════════════════════════════════ -->
+<div id="market-screen" class="screen">
+  <div class="mkt-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="mh-brand">🛒 BRAIN BAZAR</div>
+      <div class="mh-player" id="mh-player-name">Player</div>
+      <div class="grade-badge" id="mh-grade-badge">Std. 8-9</div>
+    </div>
+    <div class="timer-pill" id="timer-pill">
+      <div class="timer-num" id="game-timer">5:00</div>
+      <div class="timer-lbl">REMAINING</div>
+    </div>
+    <div class="mh-assets">
+      <div class="assets-num" id="hud-assets">₹0</div>
+      <div class="assets-lbl">MY ASSETS</div>
+    </div>
+    <button class="btn-exit" onclick="openExitModal()">🚪 Exit</button>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:100%"></div></div>
+
+  <div class="mkt-layout">
+    <div id="stalls-area"></div>
+    <div class="mkt-sidebar">
+      <div class="side-card">
+        <div class="side-title">🏆 Live Leaderboard</div>
+        <div id="live-lb"></div>
+      </div>
+      <div class="side-card">
+        <div class="side-title">🧺 My Basket</div>
+        <div class="basket-chips" id="my-basket">
+          <span style="color:#aaa;font-size:13px;">Nothing yet!</span>
+        </div>
+        <div style="margin-top:8px;font-size:13px;font-weight:700;color:var(--leaf);" id="basket-total"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     QUESTION MODAL
+════════════════════════════════════ -->
+<div id="q-modal">
+  <div class="q-card">
+    <div class="q-top">
+      <div class="q-item-info">
+        <div class="q-emoji" id="q-emoji">🍎</div>
+        <div>
+          <div class="q-iname" id="q-iname">Item</div>
+          <div class="q-ivalue" id="q-ivalue">₹0</div>
+        </div>
+      </div>
+      <div class="q-ring">
+        <svg width="52" height="52" viewBox="0 0 52 52">
+          <circle cx="26" cy="26" r="21" fill="none" stroke="#f0ece4" stroke-width="4"/>
+          <circle cx="26" cy="26" r="21" fill="none" stroke="var(--saffron)" stroke-width="4"
+            stroke-dasharray="131.9" stroke-dashoffset="0"
+            id="q-arc" stroke-linecap="round"/>
+        </svg>
+        <div class="q-ring-txt" id="q-ring-num">15</div>
+      </div>
+    </div>
+    <div class="q-tags" id="q-tags"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="q-opts" id="q-opts"></div>
+    <div class="q-fb" id="q-fb"></div>
+    <button class="q-next" id="q-next" onclick="closeModal()">Continue Shopping →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     RESULTS SCREEN
+════════════════════════════════════ -->
+<div id="results-screen" class="screen">
+  <div class="res-title">🏆 BAZAR CLOSED!</div>
+  <div class="res-sub">FINAL RESULTS</div>
+  <div class="podium" id="podium"></div>
+  <div class="rank-badge" id="rank-badge"></div>
+  <div class="final-lb" id="final-lb"></div>
+  <button class="btn-again" onclick="resetAll()">🛒 Play Again</button>
+</div>
+
+<!-- ═══════════════════════════════════
+     EXIT CONFIRM MODAL
+════════════════════════════════════ -->
+<div id="exit-modal">
+  <div class="exit-card">
+    <div class="ex-icon">🛒</div>
+    <h2>Leave the Bazar?</h2>
+    <p>The market is still open! Your progress will be lost and you'll be taken back to the home screen.</p>
+    <div class="exit-stats">
+      <div class="ex-stat">
+        <div class="esv" id="ex-assets">₹0</div>
+        <div class="esl">ASSETS SO FAR</div>
+      </div>
+      <div class="ex-stat">
+        <div class="esv" id="ex-items">0</div>
+        <div class="esl">ITEMS BOUGHT</div>
+      </div>
+      <div class="ex-stat">
+        <div class="esv" id="ex-time">0:00</div>
+        <div class="esl">TIME LEFT</div>
+      </div>
+    </div>
+    <div class="exit-btns">
+      <button class="btn-resume" onclick="closeExitModal()">▶ Keep Shopping</button>
+      <button class="btn-quit" onclick="confirmExit()">🚪 Yes, Exit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Multiplayer only. Practice mode works without these. -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+
+<script src="questions.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

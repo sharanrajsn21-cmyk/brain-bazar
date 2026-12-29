@@ -284,7 +284,6 @@ function listenToRoom(code){
     buildLobbyList();
 
     const count = STATE.players.length;
-    document.getElementById('player-count').textContent = count;
     if(count >= 10){
       document.getElementById('lobby-info').innerHTML = '✅ Room full! Host can start the game.';
     } else {
